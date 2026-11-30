@@ -14,6 +14,12 @@ next-env.d.ts
 # local tooling
 .claude/
 
+# private client reference material (mockups, unpublished photos): never commit or deploy
+private-assets/
+# guard against private files being dropped straight into public/
+public/Applify_EMR_Mockups/
+public/WhatsApp Image*
+
 # logs / os
 npm-debug.log*
 .DS_Store

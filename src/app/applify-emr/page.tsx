@@ -4,8 +4,8 @@ import { capabilityIcons } from "@/components/brand/solutionIcons";
 import { ButtonLink, Container, DemoBadge, SectionHeading } from "@/components/ui/primitives";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/motion/Reveal";
-import { BrowserFrame, ScaledCanvas } from "@/components/visuals/Frame";
-import { DASHBOARD_HEIGHT, DASHBOARD_WIDTH, DemoDashboard } from "@/components/visuals/dashboard/DemoDashboard";
+import { ModuleTour } from "@/components/applify/ModuleTour";
+import { InformationFlow } from "@/components/applify/InformationFlow";
 import { Photo, photos } from "@/components/ui/Photo";
 import { WhoWeServe } from "@/components/sections/WhoWeServe";
 import { CtaBand } from "@/components/sections/CtaBand";
@@ -16,6 +16,8 @@ export const metadata: Metadata = {
     "Applify EMR is an Electronic Medical Records system developed and owned by Prime-Techmate, helping healthcare facilities in Ghana manage patient information and improve clinical workflows.",
   alternates: { canonical: "/applify-emr/" },
 };
+
+const DEMO_HREF = "/contact/?interest=applify-demo";
 
 export default function ApplifyPage() {
   return (
@@ -30,37 +32,50 @@ export default function ApplifyPage() {
         lead={product.summary}
       >
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/contact/" arrow>
-            Ask about Applify EMR
+          <ButtonLink href={DEMO_HREF} arrow>
+            Request a product demonstration
           </ButtonLink>
-          <ButtonLink href="#capabilities" variant="secondary">
-            See capabilities
+          <ButtonLink href="#demo" variant="secondary">
+            Explore the demo
           </ButtonLink>
         </div>
       </PageHero>
 
-      <section aria-label="Interface concept" className="pb-24 sm:pb-32">
+      <section id="demo" aria-labelledby="demo-title" className="scroll-mt-24 pb-24 sm:pb-32">
         <Container>
           <Reveal>
-            <figure>
-              <BrowserFrame>
-                <ScaledCanvas
-                  width={DASHBOARD_WIDTH}
-                  height={DASHBOARD_HEIGHT}
-                  label="Illustrative patient records screen with fictional sample data. Not an actual Applify EMR screenshot."
-                >
-                  <DemoDashboard view="records" />
-                </ScaledCanvas>
-              </BrowserFrame>
-              <figcaption className="mt-5 flex justify-center">
-                <DemoBadge>Illustrative concept with fictional data · not an actual Applify EMR screenshot</DemoBadge>
-              </figcaption>
-            </figure>
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading
+                eyebrow="Product demonstration"
+                title={<span id="demo-title">Six modules, one patient record.</span>}
+                lead="Move between clinical and finance modules, select sample patients and try the main actions. Everything uses fictional data and stays in your browser."
+              />
+              <DemoBadge>Product demonstration · fictional data</DemoBadge>
+            </div>
+          </Reveal>
+          <Reveal delay={0.06} className="mt-10">
+            <ModuleTour idPrefix="applify-page" />
           </Reveal>
         </Container>
       </section>
 
-      <section aria-labelledby="digital-title" className="bg-mist py-24 sm:py-32">
+      <section aria-labelledby="flow-title" className="bg-mist py-24 sm:py-32">
+        <Container>
+          <Reveal>
+            <SectionHeading
+              align="center"
+              eyebrow="Information flow"
+              title={<span id="flow-title">Each visit takes its own path.</span>}
+              lead="Information recorded in one module is available where it is needed next, without paper folders moving between departments."
+            />
+          </Reveal>
+          <Reveal delay={0.06} className="mt-12">
+            <InformationFlow />
+          </Reveal>
+        </Container>
+      </section>
+
+      <section aria-labelledby="digital-title" className="py-24 sm:py-32">
         <Container>
           <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
             <Reveal>
@@ -80,7 +95,7 @@ export default function ApplifyPage() {
         </Container>
       </section>
 
-      <section id="capabilities" aria-labelledby="capabilities-title" className="py-24 sm:py-32">
+      <section id="capabilities" aria-labelledby="capabilities-title" className="bg-mist py-24 sm:py-32">
         <Container>
           <Reveal>
             <SectionHeading
@@ -110,12 +125,13 @@ export default function ApplifyPage() {
         </Container>
       </section>
 
-      <WhoWeServe className="bg-mist" title="Built for every level of care." lead={product.scalability} />
+      <WhoWeServe title="Built for every level of care." lead={product.scalability} />
 
       <div className="pt-24 sm:pt-32">
         <CtaBand
           title="Interested in Applify EMR?"
-          lead="Tell us about your facility and we will show you how Applify EMR can support your team."
+          lead="Tell us about your facility and we will walk you through the product demonstration and how Applify EMR could support your team."
+          cta={{ label: "Request a product demonstration", href: DEMO_HREF }}
         />
       </div>
     </>
