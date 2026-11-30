@@ -47,6 +47,14 @@ export const initialDemoState: DemoState = {
   done: {},
 };
 
+/**
+ * What a module view needs to be interactive. Module views also render
+ * without it (static previews, photo screens), showing the initial state.
+ */
+export type DemoControls = { state: DemoState; dispatch: (a: DemoAction) => void };
+
+export type DemoAction = Action;
+
 type Action =
   | { type: "module"; module: ModuleId }
   | { type: "select"; module: ModuleId; index: number }

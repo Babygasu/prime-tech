@@ -14,7 +14,8 @@ import { facility, modules, type ModuleId, type ModuleMeta, type NavGroup } from
 import { Avatar } from "./ui";
 
 export const APP_WIDTH = 1440;
-export const APP_HEIGHT = 900;
+/** 16:9, close to the mockups' wide desktop-client proportions. */
+export const APP_HEIGHT = 810;
 
 /** Cedi sign used as the Accounts icon, as in the mockup. */
 function CediIcon({ className }: LucideProps) {
@@ -149,6 +150,68 @@ export function AppHeader({ module, className }: { module: ModuleMeta; className
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * Compact (phone and narrow-card) application frame: a slim app bar with
+ * the wordmark and staff role, and touch-friendly module chips that
+ * scroll sideways inside the frame (never the page).
+ */
+export function CompactShell({
+  module,
+  onNavigate,
+  children,
+  className,
+}: {
+  module: ModuleMeta;
+  onNavigate?: (id: ModuleId) => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("w-full min-w-0 overflow-hidden bg-paper font-sans text-ink antialiased", className)}>
+      <div className="flex items-center gap-3 border-b border-line bg-white px-4 py-3">
+        <div className="min-w-0 flex-1">
+          <Wordmark size="sm" />
+          <p className="mt-0.5 truncate text-[11.5px] text-muted">{module.breadcrumb.join(" › ")}</p>
+        </div>
+        <Avatar initials={module.staff.initials} size="sm" />
+        <div className="hidden min-w-0 min-[400px]:block">
+          <p className="truncate text-[12.5px] font-semibold text-ink">{module.staff.name}</p>
+          <p className="truncate text-[11px] text-muted">{module.staff.role}</p>
+        </div>
+      </div>
+      <nav aria-label="Applify EMR modules" className="border-b border-line bg-white">
+        <ul className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 py-2">
+          {modules.map((m) => {
+            const Icon = moduleIcons[m.id];
+            const active = m.id === module.id;
+            const classes = cn(
+              "flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors duration-200",
+              active ? "bg-accent-600 font-semibold text-white" : "bg-mist text-charcoal-700",
+              onNavigate && !active && "hover:bg-cloud",
+            );
+            return (
+              <li key={m.id} className="shrink-0">
+                {onNavigate ? (
+                  <button type="button" aria-current={active ? "page" : undefined} onClick={() => onNavigate(m.id)} className={classes}>
+                    <Icon aria-hidden className="size-4" />
+                    {m.label}
+                  </button>
+                ) : (
+                  <span aria-current={active ? "page" : undefined} className={classes}>
+                    <Icon aria-hidden className="size-4" />
+                    {m.label}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="space-y-3 p-3">{children}</div>
+    </div>
   );
 }
 

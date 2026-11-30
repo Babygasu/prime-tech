@@ -156,7 +156,7 @@ export function PatientBanner({
     <div
       className={cn(
         "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-accent-100 bg-accent-50/70",
-        size === "lg" ? "px-5 py-4" : "px-4 py-3",
+        size === "lg" ? "px-5 py-3.5" : "px-4 py-3",
         className,
       )}
     >
@@ -231,7 +231,8 @@ export function QueueItem({
         {ticket}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-semibold text-ink">{name}</span>
+        {/* Names wrap rather than truncate, as in the mockups' queues. */}
+        <span className="block text-[13.5px] font-semibold leading-snug text-ink">{name}</span>
         <span className="block truncate text-[11.5px] text-muted">{meta}</span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
@@ -445,7 +446,7 @@ export function FieldBox({
         className,
       )}
     >
-      <span className={cn("min-w-0 flex-1", !value && "text-subtle", valueClassName)}>{value ?? placeholder}</span>
+      <span className={cn("min-w-0 flex-1", !value && "text-subtle", valueClassName)}>{value || placeholder}</span>
       {unit ? (
         <span className="ml-2 flex shrink-0 items-center gap-1 text-[11.5px] text-subtle">
           {unit}
@@ -482,7 +483,7 @@ export function VitalsGrid({
   return (
     <div className={cn("grid gap-x-4 gap-y-3.5", columns === 4 ? "grid-cols-4" : "grid-cols-2", className)}>
       {vitals.map((v) => (
-        <Field key={v.key} label={v.label} value={v.value} unit={v.unit} high={v.high} />
+        <Field key={v.key} label={v.label} value={v.value} placeholder="—" unit={v.unit} high={v.high} />
       ))}
     </div>
   );
@@ -499,13 +500,14 @@ export function TriageScale({
   columns = 4,
 }: {
   options: { id: TriageCategory; label: string; target: string }[];
-  value: TriageCategory;
+  /** null = not yet triaged (no category selected). */
+  value: TriageCategory | null;
   onChange?: (id: TriageCategory) => void;
   columns?: 2 | 4;
 }) {
   return (
     <div role="radiogroup" aria-label="Triage category" className={cn("grid gap-3", columns === 4 ? "grid-cols-4" : "grid-cols-2")}>
-      {options.map((o) => {
+      {options.map((o, idx) => {
         const selected = o.id === value;
         const colours = triageColours[o.id];
         return (
@@ -515,11 +517,11 @@ export function TriageScale({
             role="radio"
             aria-checked={selected}
             disabled={!onChange}
-            tabIndex={onChange ? (selected ? 0 : -1) : undefined}
+            tabIndex={onChange ? (selected || (value === null && idx === 0) ? 0 : -1) : undefined}
             onClick={() => onChange?.(o.id)}
             onKeyDown={(e) => {
               if (!onChange) return;
-              const i = options.findIndex((x) => x.id === value);
+              const i = Math.max(0, options.findIndex((x) => x.id === value));
               const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
               if (!step) return;
               e.preventDefault();
@@ -663,11 +665,15 @@ export function ActionButton({
       type="button"
       className={cn(
         "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[13.5px] font-semibold transition-colors duration-200 disabled:cursor-default",
-        variant === "primary" && "bg-accent-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.12)_inset] enabled:hover:bg-accent-700",
-        // Green confirm is the mockup's dispensing action colour (semantic: completes a clinical step).
-        variant === "confirm" && "bg-success text-white enabled:hover:bg-[#256548]",
-        variant === "secondary" && "border border-accent-200 bg-white text-accent-600 enabled:hover:bg-accent-50",
-        done && "bg-success-soft text-success shadow-none ring-1 ring-success/20",
+        // cn() does not merge conflicting classes, so the done state replaces the variant styles outright.
+        done
+          ? "bg-success-soft text-success ring-1 ring-success/20"
+          : cn(
+              variant === "primary" && "bg-accent-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.12)_inset] enabled:hover:bg-accent-700",
+              // Green confirm is the mockup's dispensing action colour (semantic: completes a clinical step).
+              variant === "confirm" && "bg-success text-white enabled:hover:bg-[#256548]",
+              variant === "secondary" && "border border-accent-200 bg-white text-accent-600 enabled:hover:bg-accent-50",
+            ),
         className,
       )}
       {...rest}
