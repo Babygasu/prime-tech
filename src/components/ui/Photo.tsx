@@ -8,11 +8,11 @@ export type PhotoAsset = { src: string; width: number; height: number; alt: stri
  */
 export const photos = {
   nurseDesktop: {
-    src: "/images/nurse-health-records-desktop.jpg",
+    src: "/images/nurse-applify-triage.jpg",
     width: 1280,
     height: 960,
-    alt: "A nurse in a Ghanaian clinic reviewing a health information dashboard on a desktop computer.",
-    caption: "Illustrative image. The on-screen interface is a demonstration concept with fictional data.",
+    alt: "A nurse in a Ghanaian clinic at a desktop computer showing the Applify EMR Triage screen.",
+    caption: "Illustrative image. The screen shows the Applify EMR product demonstration with fictional data.",
   },
   cliniciansTablet: {
     src: "/images/clinicians-reviewing-tablet.jpg",
@@ -22,11 +22,11 @@ export const photos = {
     caption: "Illustrative image.",
   },
   cliniciansDashboard: {
-    src: "/images/clinicians-dashboard-consultation.jpg",
+    src: "/images/clinicians-applify-consultation.jpg",
     width: 1280,
     height: 853,
-    alt: "Two clinicians at a desk reviewing a facility dashboard on a tablet.",
-    caption: "Illustrative image. The on-screen interface is a demonstration concept, not an Applify EMR screenshot.",
+    alt: "Two clinicians at a desk reviewing the Applify EMR Consultation screen on a tablet.",
+    caption: "Illustrative image. The screen shows the Applify EMR product demonstration with fictional data.",
   },
 } satisfies Record<string, PhotoAsset>;
 

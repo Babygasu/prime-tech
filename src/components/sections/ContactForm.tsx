@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown, CircleCheck, LoaderCircle } from "lucide-react";
 import { finalCta, product, solutions } from "@/content/site";
@@ -19,6 +19,12 @@ function validate(f: Fields): Errors {
   if (f.message.trim().length < 10) e.message = "Please tell us a little about your project.";
   return e;
 }
+
+/** Enquiry topic for requests to see the Applify EMR product demonstration. */
+const DEMO_INTEREST = "Applify EMR product demonstration";
+
+/** ?interest= values that preselect a topic. */
+const interestFromQuery: Record<string, string> = { "applify-demo": DEMO_INTEREST };
 
 /** Mail handler deployed with the site on Hostinger (see public/contact.php). */
 const ENDPOINT = "/contact.php";
@@ -39,6 +45,14 @@ export function ContactForm() {
   const [sendError, setSendError] = useState<string | null>(null);
   const [simulated, setSimulated] = useState(false);
   const [honeypot, setHoneypot] = useState("");
+
+  // Links such as /contact/?interest=applify-demo preselect the enquiry topic.
+  useEffect(() => {
+    const interest = new URLSearchParams(window.location.search).get("interest");
+    if (interest && interest in interestFromQuery) {
+      setFields((f) => (f.interest ? f : { ...f, interest: interestFromQuery[interest] }));
+    }
+  }, []);
 
   const set = (k: keyof Fields) => (e: { target: { value: string } }) => {
     setFields((f) => ({ ...f, [k]: e.target.value }));
@@ -143,6 +157,7 @@ export function ContactForm() {
                 >
                   <option value="">Select an area (optional)</option>
                   <option>{product.name}</option>
+                  <option>{DEMO_INTEREST}</option>
                   {solutions.map((s) => (
                     <option key={s.slug}>{s.title}</option>
                   ))}

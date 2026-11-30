@@ -6,9 +6,11 @@ import { Reveal } from "@/components/motion/Reveal";
 export function CtaBand({
   title = finalCta.title,
   lead = finalCta.lead,
+  cta = { label: finalCta.cta, href: enquiryHref },
 }: {
   title?: string;
   lead?: string;
+  cta?: { label: string; href: string };
 }) {
   return (
     <section aria-labelledby="cta-band-title" className="pb-24 sm:pb-32">
@@ -28,8 +30,8 @@ export function CtaBand({
                 <p className="mt-5 text-lg leading-relaxed text-navy-300">{lead}</p>
               </div>
               <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-                <ButtonLink href={enquiryHref} variant="light" arrow>
-                  {finalCta.cta}
+                <ButtonLink href={cta.href} variant="light" arrow>
+                  {cta.label}
                 </ButtonLink>
               </div>
             </div>

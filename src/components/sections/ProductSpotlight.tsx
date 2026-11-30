@@ -2,18 +2,19 @@ import { product } from "@/content/site";
 import { capabilityIcons } from "@/components/brand/solutionIcons";
 import { ButtonLink, Container, Eyebrow } from "@/components/ui/primitives";
 import { Reveal } from "@/components/motion/Reveal";
-import { VisualFrame, WorkflowVisual } from "@/components/visuals/SolutionVisual";
+import { VisualFrame } from "@/components/visuals/SolutionVisual";
+import { JourneyVisual } from "@/components/applify/JourneyVisual";
 
 /**
  * Homepage feature for Prime-Techmate's flagship product, Applify EMR.
  * Presents a cohesive two-column product showcase with balanced typography,
- * compact feature list, and an interactive patient journey demonstration.
+ * compact feature list, and a sample patient journey through the product demonstration.
  */
 export function ProductSpotlight() {
   return (
     <section id="applify-emr" aria-labelledby="product-title" className="bg-mist py-20 sm:py-28 lg:py-32">
       <Container>
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14 xl:gap-20">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14 xl:gap-20 [&>*]:min-w-0">
           {/* Left Column: Product Information */}
           <div>
             <Reveal>
@@ -56,17 +57,17 @@ export function ProductSpotlight() {
                 <ButtonLink href={`/${product.slug}/`} arrow size="sm">
                   Discover {product.name}
                 </ButtonLink>
-                <ButtonLink href="/contact/" variant="secondary" size="sm">
-                  Ask about {product.name}
+                <ButtonLink href="/contact/?interest=applify-demo" variant="secondary" size="sm">
+                  Request a product demonstration
                 </ButtonLink>
               </div>
             </Reveal>
           </div>
 
-          {/* Right Column: Interactive Patient Journey Demonstration */}
+          {/* Right Column: one sample visit through the Applify EMR demonstration */}
           <Reveal delay={0.1}>
-            <VisualFrame badge="Illustrative concept · Demonstrating Applify EMR data continuity">
-              <WorkflowVisual />
+            <VisualFrame badge="Product demonstration · fictional data">
+              <JourneyVisual />
             </VisualFrame>
           </Reveal>
         </div>
