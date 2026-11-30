@@ -233,7 +233,7 @@ export function QueueItem({
       <span className="min-w-0 flex-1">
         {/* Names wrap rather than truncate, as in the mockups' queues. */}
         <span className="block text-[13.5px] font-semibold leading-snug text-ink">{name}</span>
-        <span className="block truncate text-[11.5px] text-muted">{meta}</span>
+        <span className="block text-[11.5px] leading-snug text-muted">{meta}</span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
         {status}
@@ -258,6 +258,83 @@ export function QueueItem({
         </div>
       )}
     </li>
+  );
+}
+
+/**
+ * Compact (phone) version of a queue: sideways-scrolling cards inside a
+ * panel. Scrolls within the panel, never the page.
+ */
+export function QueueChips({
+  title,
+  count,
+  label,
+  items,
+}: {
+  title: string;
+  count: string;
+  label: string;
+  items: { key: string; ticket?: string; name: string; status: ReactNode; selected?: boolean; onSelect?: () => void }[];
+}) {
+  return (
+    <Panel className="py-3">
+      <PanelHeader title={title} aside={count} className="px-4" />
+      <ul aria-label={label} className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto px-4 pb-0.5">
+        {items.map((q) => {
+          const content = (
+            <>
+              {q.ticket ? <span className="text-[11px] font-semibold text-accent-600">{q.ticket}</span> : null}
+              <span className="block max-w-[9.5rem] truncate text-[13px] font-semibold text-ink">{q.name}</span>
+              <span className="mt-1 block">{q.status}</span>
+            </>
+          );
+          const classes = cn(
+            "flex min-h-11 flex-col items-start rounded-xl border px-3 py-2 text-left",
+            q.selected ? "border-accent-300 bg-accent-50/80" : "border-line bg-white",
+          );
+          return (
+            <li key={q.key} className="shrink-0">
+              {q.onSelect ? (
+                <button type="button" aria-pressed={q.selected} onClick={q.onSelect} className={classes}>
+                  {content}
+                </button>
+              ) : (
+                <div className={classes}>{content}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
+
+/** Shown when a sample row is selected whose details are not part of the demo. */
+export function NotInDemo({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("grid place-items-center rounded-xl border border-dashed border-line bg-mist/50 px-6 py-8 text-center text-[13px] text-muted", className)}>
+      <p className="max-w-sm">{children}</p>
+    </div>
+  );
+}
+
+/** Checkbox for table rows (demonstration selection only). */
+export function RowCheckbox({ checked, onChange, label }: { checked: boolean; onChange?: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={!onChange}
+      onClick={onChange}
+      className={cn(
+        "relative grid size-[18px] place-items-center rounded-[5px] border transition-colors duration-150 before:absolute before:-inset-[13px] before:content-[''] disabled:cursor-default",
+        checked ? "border-accent-600 bg-accent-600 text-white" : "border-charcoal-300 bg-white",
+      )}
+    >
+      {checked ? <Check aria-hidden className="size-3" strokeWidth={3.5} /> : null}
+    </button>
   );
 }
 
@@ -557,8 +634,8 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-2">
-      {options.map((o) => {
+    <div role="radiogroup" aria-label={label} className="grid gap-2" style={{ gridTemplateColumns: `1.45fr repeat(${options.length - 1}, 1fr)` }}>
+      {options.map((o, i) => {
         const selected = o === value;
         return (
           <button
@@ -567,9 +644,19 @@ export function Segmented<T extends string>({
             role="radio"
             aria-checked={selected}
             disabled={!onChange}
+            tabIndex={onChange ? (selected ? 0 : -1) : undefined}
             onClick={() => onChange?.(o)}
+            onKeyDown={(e) => {
+              if (!onChange) return;
+              const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+              if (!step) return;
+              e.preventDefault();
+              const next = (i + step + options.length) % options.length;
+              onChange(options[next]);
+              (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+            }}
             className={cn(
-              "h-10 rounded-lg border text-[13px] transition-colors duration-200 disabled:cursor-default",
+              "h-10 whitespace-nowrap rounded-lg border px-1 text-[13px] transition-colors duration-200 disabled:cursor-default",
               selected ? "border-accent-500 bg-accent-50 font-semibold text-accent-600 ring-1 ring-accent-500" : "border-line bg-white text-ink",
               onChange && !selected && "hover:bg-mist",
             )}

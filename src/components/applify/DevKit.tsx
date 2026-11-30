@@ -15,7 +15,25 @@ import { ScaledCanvas } from "@/components/visuals/Frame";
 import { APP_HEIGHT, APP_WIDTH, AppShell, CompactShell } from "./shell";
 import { DEMO_NOTICE, moduleById } from "./data";
 import { useApplifyDemo } from "./useApplifyDemo";
+import type { ComponentType } from "react";
+import type { ModuleId } from "./data";
+import type { DemoControls } from "./useApplifyDemo";
 import { TriageCompact, TriageFull } from "./modules/Triage";
+import { ConsultationCompact, ConsultationFull } from "./modules/Consultation";
+import { LaboratoryCompact, LaboratoryFull } from "./modules/Laboratory";
+import { PharmacyCompact, PharmacyFull } from "./modules/Pharmacy";
+import { AccountsCompact, AccountsFull } from "./modules/Accounts";
+import { ClaimsCompact, ClaimsFull } from "./modules/Claims";
+
+type View = ComponentType<{ demo?: DemoControls }>;
+const views: Record<ModuleId, { Full: View; Compact: View }> = {
+  triage: { Full: TriageFull, Compact: TriageCompact },
+  consultation: { Full: ConsultationFull, Compact: ConsultationCompact },
+  laboratory: { Full: LaboratoryFull, Compact: LaboratoryCompact },
+  pharmacy: { Full: PharmacyFull, Compact: PharmacyCompact },
+  accounts: { Full: AccountsFull, Compact: AccountsCompact },
+  claims: { Full: ClaimsFull, Compact: ClaimsCompact },
+};
 
 type Capture = "desktop" | "compact" | null;
 
@@ -26,13 +44,16 @@ export function Kit() {
   const [capture, setCapture] = useState<Capture>(null);
 
   useEffect(() => {
-    const c = new URLSearchParams(window.location.search).get("capture");
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get("capture");
     if (c === "desktop" || c === "compact") setCapture(c);
+    const m = params.get("module");
+    if (m && m in moduleById) demo.dispatch({ type: "module", module: m as ModuleId });
   }, []);
 
-  // Stage B: only Triage exists; other modules show a placeholder workspace.
-  const full = state.module === "triage" ? <TriageFull demo={demo} /> : <Placeholder label={module.label} />;
-  const compact = state.module === "triage" ? <TriageCompact demo={demo} /> : <Placeholder label={module.label} />;
+  const view = views[state.module];
+  const full = <view.Full demo={demo} />;
+  const compact = <view.Compact demo={demo} />;
 
   if (capture) {
     return (
@@ -61,7 +82,7 @@ export function Kit() {
         <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted">Development preview · not published</p>
         <h1 className="mt-2 text-[32px] font-bold tracking-[-0.03em] text-ink">Applify EMR: {module.label}</h1>
         <p className="mt-2 max-w-2xl text-[15px] text-body">
-          {DEMO_NOTICE}. Desktop and compact views share one demo state: select patients, change the triage category or complete triage in either.
+          {DEMO_NOTICE}. Desktop and compact views share one demo state: switch modules, select sample patients, change tabs and run the demonstration actions in either.
         </p>
 
         <h2 className="mt-10 text-[13px] font-semibold uppercase tracking-[0.14em] text-muted">
@@ -82,14 +103,6 @@ export function Kit() {
           </CompactShell>
         </div>
       </Container>
-    </div>
-  );
-}
-
-function Placeholder({ label }: { label: string }) {
-  return (
-    <div className="grid h-full min-h-40 place-items-center rounded-2xl border border-dashed border-line text-[14px] text-muted">
-      {label} module is built in Stage C.
     </div>
   );
 }
